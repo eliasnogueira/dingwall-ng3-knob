@@ -1,5 +1,7 @@
 # Push-on selector knob for the Dingwall® NG3
 
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-006857)](LICENSE)
+
 A short lever makes it easier to feel which pickup position is selected. The knob presses onto the existing split shaft. The switch inside the bass still controls the pickup positions.
 
 ![Selector knob and spline socket in print orientation](docs/views-v1.png)
@@ -42,5 +44,13 @@ The closest control was 22.4 mm from the shaft center. We shortened the lever fr
 | Illustrations | [3D views](docs/views-v1.png) · [Dimensioned SVG](docs/knob-v1.svg) |
 | AI prompt | [Adapt the model to your printer](docs/PROMPT.md) |
 | Configurator | [Live 3D viewer](https://eliasnogueira.github.io/dingwall-ng3-knob/) |
+
+## License
+
+Copyright © 2026 Elias Nogueira. The original design, models, drawings, illustrations, documentation and prompt are licensed under [CC BY-NC-SA 4.0](LICENSE).
+
+You may print, adapt and share the design for noncommercial purposes. When sharing, credit the author, link to the license and indicate any changes. Share adaptations under the same or a compatible license. To the extent covered by copyright, selling the files or printed knobs requires separate permission.
+
+The license excludes software and third-party material.
 
 Independent project. Design inspiration: [The Selector, Stealth by Endless Devices](https://endlessdevices.com/products/the-selector-bass-knob-stealth-design-matte-black). No affiliation with Dingwall® or Endless Devices.
