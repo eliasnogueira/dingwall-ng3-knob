@@ -1,4 +1,4 @@
-/* NG3 v2 • Dimensions in mm. Visible face at z=0. Socket opens upward. */
+/* NG3 v1 • Dimensions in mm. Visible face at z=0. Socket opens upward. */
 function ngModel(){
  const {cos,sin,PI,hypot,sqrt,atan2,abs,min,max}=Math;
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -72,7 +72,7 @@ function ngModel(){
  }
  function binary(faces,name='NG3 selector'){
    const buf=new ArrayBuffer(84+50*faces.length),dv=new DataView(buf);
-   const header=(name+' | mm | prototype v2.0').slice(0,80);
+   const header=(name+' | mm | v1').slice(0,80);
    for(let i=0;i<header.length;i++)dv.setUint8(i,header.charCodeAt(i));
    dv.setUint32(80,faces.length,true);
    let pos=84;

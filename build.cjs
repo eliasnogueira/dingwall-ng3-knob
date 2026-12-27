@@ -8,7 +8,7 @@ const model = vm.runInNewContext(source+'\nngModel()')
 const stl = Buffer.from(model.binary(model.mesh(2),'Knob NG3 2_medium'))
 const html = read('src/layout.html').replace('/*GEOM*/',()=>source)
 const check = process.argv.includes('--check')
-for (const [file,data] of [['models/NG3-V2-Knob.stl',stl],['index.html',Buffer.from(html)]]) {
+for (const [file,data] of [['models/NG3-v1-Knob.stl',stl],['index.html',Buffer.from(html)]]) {
   const dst = path.join(root,file)
   if (check) {
     if (!fs.readFileSync(dst).equals(data)) throw Error('Mismatch in '+file)

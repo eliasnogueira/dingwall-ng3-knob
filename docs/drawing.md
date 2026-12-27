@@ -1,6 +1,6 @@
-# Technical drawing · NG3 V2
+# Technical drawing · NG3 v1
 
-**Fit 2 held firmly on the reference five-string Dingwall NG3.**
+**Fit 2 held firmly on the reference five-string Dingwall® NG3.**
 
 ![Top view and enlarged socket section](knob.svg)
 
@@ -32,4 +32,4 @@ The knob presses onto a split shaft. The crests are the tips of the 18 inward-fa
 
 The nearest edges of the adjacent controls are 22.4 and 22.7 mm from the shaft center. A 20.5 mm reach leaves **1.9 mm on the left** and **2.2 mm on the right**. If the shaft reaches the bottom of the socket, the base sits 0.9 mm above the pickguard.
 
-[3D configurator](../index.html) · [STL](../models/NG3-V2-Knob.stl) · [3MF](../models/NG3-V2-Knob.3mf)
+[3D configurator](../index.html) · [STL](../models/NG3-v1-Knob.stl) · [3MF](../models/NG3-v1-Knob.3mf)

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NG3 • Knob V2</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NG3 • Knob v1</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#142d37;background:#edf2f2;margin:0}main{max-width:1070px;margin:4vh auto;padding:16px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 small,b.label{font-size:.77rem;letter-spacing:1.45px;text-transform:uppercase;font-weight:700;color:#116961}
@@ -8,9 +8,9 @@ button,input,select{font:inherit;accent-color:#036c65}button,select{background:w
 nav button{padding:7px 10px}button:hover,select:hover{border-color:#05695e}button[aria-pressed=true]{color:white;background:#193841;border-color:#193841}label{display:block;font-size:14px;font-weight:600;margin:15px 0 5px}input[type=range],select,.wide{width:100%}output{float:right;color:#026c63;font-variant-numeric:tabular-nums}p{margin:8px 0 12px;color:#415860;font-size:14px}#status{background:#e8f4ef;border-radius:10px;padding:12px;margin:16px 0;color:#12534a;font-size:14px}button.primary{background:#056960;color:white;border:0}button.wide{margin-top:7px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 4px}summary{cursor:pointer;font-size:14px;margin-top:12px}#desc{margin:12px 0;text-align:center}#reset{border:none;text-decoration:underline;color:#006c60;font-weight:500;padding:0}
 @media(max-width:770px){article,.notes{grid-template-columns:1fr}section,aside{padding:16px}main{margin:0 auto}.notes{gap:4px}canvas{max-height:350px}}
 a{color:#00685e;font-weight:600}</style>
-<main><header><small>NG3 / 5-string</small><small>V2 · Fit 2</small></header>
+<main><header><small>NG3 / 5-string</small><small>v1 · Fit 2</small></header>
 <h1>Pickup selector knob</h1>
-<nav style="justify-content:flex-start;margin-bottom:20px"><a href="docs/drawing.html">Technical drawing</a> · <a href="docs/print-guide.pdf">Print guide</a> · <a href="models/NG3-V2-Knob.3mf" download>Original 3MF</a> · <a href="docs/prompt.html">Adapt to your printer</a></nav>
+<nav style="justify-content:flex-start;margin-bottom:20px"><a href="docs/drawing.html">Technical drawing</a> · <a href="docs/print-guide.pdf">Print guide</a> · <a href="models/NG3-v1-Knob.3mf" download>Original 3MF</a> · <a href="docs/prompt.html">Adapt to your printer</a></nav>
 <article><section><div class="row"><b class="label" id="viewname">3D view</b><span>Ø 18 × 16.7 mm</span></div>
 <canvas id="model" width="650" height="520" aria-label="Interactive selector knob and test pieces"></canvas>
 <div><nav><button data-v="front">3D</button><button data-v="top">Top</button><button data-v="socket">Socket</button><button data-v="bed">Print orientation</button><button data-v="samples">Fit tests</button></nav>
@@ -31,7 +31,7 @@ a{color:#00685e;font-weight:600}</style>
 <button class="wide primary" id="part">Download knob STL</button>
 <button class="wide" id="test">Download three fit tests · STL</button>
 </aside></article>
-<div class="notes"><div><b class="label">Printing on the A1</b><p>Start with dry PETG HF, a 0.4 mm nozzle, 0.12 mm layers and four walls. Slice at 100% with the socket facing up. The original 3MF always contains the tested model. Use STL for custom settings.</p></div>
+<div class="notes"><div><b class="label">Print settings</b><p>I tested this design on a Bambu Lab A1. Use your own calibrated profile. Slice at 100% with the socket facing up. The original 3MF always contains the tested model. Use STL for custom settings.</p></div>
 <div><b class="label">Before installation</b><p>Inspect the splines in the layer preview. Start with the one-notch sample. Stop if it binds. Choose the first secure fit that slides on and off with light pressure. Check clearance through the entire rotation.</p></div></div></main>
 <script>
 /*GEOM*/
@@ -70,7 +70,7 @@ c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY,a,e];c.setPointerCapture(ev.poi
 c.onpointermove=ev=>{if(!drag)return;a=drag[2]-(ev.clientX-drag[0])*.012;e=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(ev.clientY-drag[1])*.012));paint(true)};
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{drag=null;paint()};
 function download(tests){
- const fn='NG3_V2_'+(tests?'samples':'knob'+num+'_R'+config.reach.toFixed(1)+(config.mark?'_line':'_plain'))+'_N'+config.teeth+'_offset'+config.delta.toFixed(2);
+ const fn='NG3_v1_'+(tests?'samples':'knob'+num+'_R'+config.reach.toFixed(1)+(config.mark?'_line':'_plain'))+'_N'+config.teeth+'_offset'+config.delta.toFixed(2);
  let bytes=m.binary(tests?m.plate(config):part,fn);
  const link=document.createElement('a');link.download=fn+'.stl';link.href=URL.createObjectURL(new Blob([bytes],{type:'model/stl'}));document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }

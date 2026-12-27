@@ -1,6 +1,6 @@
 # Adapt the knob to your printer
 
-Attach the [tested STL](../models/NG3-V2-Knob.stl), [PDF](print-guide.pdf) and [geometry source](../src/geometry.js) if possible. Copy the prompt below and fill in the measurements you know.
+Attach the [tested STL](../models/NG3-v1-Knob.stl), [PDF](print-guide.pdf) and [geometry source](../src/geometry.js) if possible. Copy the prompt below and fill in the measurements you know.
 
 ```text
 Help me reproduce a push-on pickup selector knob with a short lever.
