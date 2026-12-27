@@ -1,0 +1,244 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NG3 • Knob V2</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#142d37;background:#edf2f2;margin:0}main{max-width:1070px;margin:4vh auto;padding:16px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,b.label{font-size:.77rem;letter-spacing:1.45px;text-transform:uppercase;font-weight:700;color:#116961}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;line-height:1.15;margin:6px 0 24px}h2{font-size:21px;letter-spacing:-.02em;margin:0 0 8px}article{display:grid;grid-template-columns:1.35fr 1fr;border:1px solid #d5e0e1;border-radius:20px;overflow:hidden;background:white}section,aside{padding:24px;min-width:0}section{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#fafcfb,#dde8eb)}
+canvas{width:100%;aspect-ratio:1.25;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}nav{justify-content:center;gap:5px}
+button,input,select{font:inherit;accent-color:#036c65}button,select{background:white;border:1px solid #cbd6da;border-radius:9px;color:#213d47;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer}
+nav button{padding:7px 10px}button:hover,select:hover{border-color:#05695e}button[aria-pressed=true]{color:white;background:#193841;border-color:#193841}label{display:block;font-size:14px;font-weight:600;margin:15px 0 5px}input[type=range],select,.wide{width:100%}output{float:right;color:#026c63;font-variant-numeric:tabular-nums}p{margin:8px 0 12px;color:#415860;font-size:14px}#status{background:#e8f4ef;border-radius:10px;padding:12px;margin:16px 0;color:#12534a;font-size:14px}button.primary{background:#056960;color:white;border:0}button.wide{margin-top:7px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 4px}summary{cursor:pointer;font-size:14px;margin-top:12px}#desc{margin:12px 0;text-align:center}#reset{border:none;text-decoration:underline;color:#006c60;font-weight:500;padding:0}
+@media(max-width:770px){article,.notes{grid-template-columns:1fr}section,aside{padding:16px}main{margin:0 auto}.notes{gap:4px}canvas{max-height:350px}}
+a{color:#00685e;font-weight:600}</style>
+<main><header><small>NG3 / 5-string</small><small>V2 · Fit 2</small></header>
+<h1>Pickup selector knob</h1>
+<nav style="justify-content:flex-start;margin-bottom:20px"><a href="docs/drawing.html">Technical drawing</a> · <a href="docs/print-guide.pdf">Print guide</a> · <a href="models/NG3-V2-Knob.3mf" download>Original 3MF</a> · <a href="docs/prompt.html">Adapt to your printer</a></nav>
+<article><section><div class="row"><b class="label" id="viewname">3D view</b><span>Ø 18 × 16.7 mm</span></div>
+<canvas id="model" width="650" height="520" aria-label="Interactive selector knob and test pieces"></canvas>
+<div><nav><button data-v="front">3D</button><button data-v="top">Top</button><button data-v="socket">Socket</button><button data-v="bed">Print orientation</button><button data-v="samples">Fit tests</button></nav>
+<p id="desc">Drag to rotate.</p></div></section>
+<aside><div class="row"><h2>Push-on fit</h2><button id="reset">Reset</button></div>
+<p>Fit 2 held firmly on the reference bass. Test the fit if you change the shaft, printer or material.</p>
+<label for="variant">Socket size</label>
+<select id="variant"><option value="1">1 · Loose</option><option value="2" selected>2 · Medium (tested)</option><option value="3">3 · Tight</option></select>
+<label for="reach">Center to tip <output id="rv"></output></label>
+<input id="reach" type="range" min="18" max="21" value="20.5" step="0.1">
+<label><input id="mark" type="checkbox" checked> Recessed indicator line</label>
+<details id="advanced"><summary>Fine-tune the socket</summary>
+<label for="count">Spline count</label><select id="count"><option value="18">18 · Reference design</option><option value="24">24 · Only if confirmed</option></select>
+<label for="delta">Diameter adjustment <output id="dv"></output></label>
+<input id="delta" type="range" min="-0.1" max="0.15" step="0.05" value="0">
+<p>Positive values widen all three sockets. Print new samples after adjusting the diameter or spline count.</p></details>
+<div id="status" aria-live="polite"></div>
+<button class="wide primary" id="part">Download knob STL</button>
+<button class="wide" id="test">Download three fit tests · STL</button>
+</aside></article>
+<div class="notes"><div><b class="label">Printing on the A1</b><p>Start with dry PETG HF, a 0.4 mm nozzle, 0.12 mm layers and four walls. Slice at 100% with the socket facing up. The original 3MF always contains the tested model. Use STL for custom settings.</p></div>
+<div><b class="label">Before installation</b><p>Inspect the splines in the layer preview. Start with the one-notch sample. Stop if it binds. Choose the first secure fit that slides on and off with light pressure. Check clearance through the entire rotation.</p></div></div></main>
+<script>
+/* NG3 v2 • Dimensions in mm. Visible face at z=0. Socket opens upward. */
+function ngModel(){
+ const {cos,sin,PI,hypot,sqrt,atan2,abs,min,max}=Math;
+ const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const normal=(a,b,c)=>{const u=cross(sub(b,a),sub(c,a)),l=hypot(...u);return u.map(v=>v/l)};
+ const cfg={reach:20.5,teeth:18,delta:0,mark:true};
+ const minor=(num,opt=cfg)=>6-.2*num+opt.delta;
+ const names=['','1_loose','2_medium','3_tight'];
+ function outer(ang,reach){
+   // Tangent blend from the round body to the tip.
+   let t=abs(ang),r=9,R=2.65,A=.835,B=.16,X=reach-R,p=[r*cos(A),r*sin(A)],q=[X+R*sin(B),R*cos(B)];
+   if(t>=A)return r;
+   if(t<=atan2(q[1],q[0]))return X*cos(t)+sqrt(max(0,R*R-X*X*sin(t)**2));
+   let P=[p[0]+sin(A)*3.25,p[1]-cos(A)*3.25],d=.32*(q[0]-p[0]),Q=[q[0]-cos(B)*d,q[1]+sin(B)*d];
+   let u=0,v=1,x,y;
+   for(let j=0;j<35;j++){
+     let f=(u+v)/2,g=1-f;
+     const val=i=>p[i]*g**3+3*P[i]*g*g*f+3*Q[i]*f*f*g+q[i]*f**3;
+     x=val(0);y=val(1);if(atan2(y,x)>t)u=f;else v=f;
+   }
+   return hypot(x,y);
+ }
+ function mesh(num,test=false,options={}){
+   const o={...cfg,...options},h=test?14.2:16.7,n=o.teeth*20;
+   const lo=minor(num,o),rad=lo/2;
+   const a=Array.from({length:n},(_,i)=>(i>n/2?i-n:i)*2*PI/n);
+   const poly=(fn,z)=>a.map((t,i)=>{const r=typeof fn==='function'?fn(t,i):fn;return [r*cos(t),r*sin(t),z]});
+   const outerR=a.map(t=>{
+     if(!test)return outer(t,o.reach);
+     let dr=0;for(let i=0;i<num;i++)dr=max(dr,.78*max(0,1-abs(t-PI/2-(i-(num-1)/2)*PI/9)/.135));
+     return 9-dr;
+   });
+   const rim=(depth,bevel=0,weight=1)=>poly((t,i)=>9+(outerR[i]-9)*weight-bevel,depth);
+   const faces=[];
+   function band(b,t){for(let i=0;i<n;i++){let j=(i+1)%n;faces.push([b[i],b[j],t[j]],[b[i],t[j],t[i]])}}
+   function disk(r,p,down=false){for(let i=0;i<n;i++){let j=(i+1)%n; faces.push(down?[p,r[j],r[i]]:[p,r[i],r[j]])}}
+   let base=rim(0,.40);
+   if(!test&&o.mark){
+      const offset=4.7;
+      function stripe(R,z){
+       return base.map(([x,y])=>{
+         const dx=x-offset,l=hypot(dx,y),u=dx/l,v=y/l,F=4;
+         const z0=abs(v)>1e-10?R/abs(v):Infinity;
+         const k=(abs(u)*z0<=F)?z0:abs(u)*F+sqrt(max(0,R*R-F*F*v*v));
+         return [offset+k*u,k*v,z];
+       });
+      }
+      const lip=stripe(.78,0),wall=stripe(.68,.1),floor=stripe(.68,.52);
+      band(lip,base);band(wall,lip);band(floor,wall);disk(floor,[offset,0,.52],true);
+   }else disk(base,[0,0,0],true);
+   let last=base;
+   const step=next=>{band(last,next);last=next};
+   step(rim(.40));
+   if(!test){
+     for(let i=0;i<=22;i++)step(rim(7.7+4.4*i/22,0,(1+cos(PI*i/22))/2));
+   }
+   step(rim(h-.38,0,test?1:0));step(rim(h,.38,test?1:0));
+   // Socket profile shared by the test pieces and the knob.
+   step(poly(7.1,h));step(poly(6.8,h-.30));step(poly(6.8,h-5.40));
+   step(poly(3.80,h-5.40));step(poly(3.50,h-5.70));step(poly(3.50,h-6.25));
+   const rib=t=>rad+.125*(1-cos(o.teeth*t));
+   step(poly(rib,h-7.05));step(poly(rib,h-12.20));
+   disk(last,[0,0,h-12.20]);
+   return faces;
+ }
+ function plate(o=cfg){
+   return [1,2,3].flatMap(k=>mesh(k,true,o).map(f=>f.map(([x,y,z])=>[x+24*(k-2),y,z])));
+ }
+ function installed(F){
+   const map=new Map();
+   return F.map(f=>f.map(v=>{if(!map.has(v))map.set(v,[v[0],-v[1],16.7-v[2]]);return map.get(v)}))
+ }
+ function binary(faces,name='NG3 selector'){
+   const buf=new ArrayBuffer(84+50*faces.length),dv=new DataView(buf);
+   const header=(name+' | mm | prototype v2.0').slice(0,80);
+   for(let i=0;i<header.length;i++)dv.setUint8(i,header.charCodeAt(i));
+   dv.setUint32(80,faces.length,true);
+   let pos=84;
+   for(const f of faces){
+     for(const vec of [normal(...f),...f]){
+       for(const v of vec){if(!Number.isFinite(v))throw Error('Invalid vertex');dv.setFloat32(pos,Math.abs(v)<1e-9?0:v,true);pos+=4}
+     }
+     pos+=2;
+   }
+   return buf;
+ }
+ return {mesh,plate,installed,normal,binary,cfg,minor,names,outer}; }
+function ngStudio(NG3){
+ function prepare(faces) {
+   const ids=new Map(),vertices=[],indices=[],normals=[];
+   for(const f of faces)for(const p of f) {
+     let i=ids.get(p);
+     if(i===undefined){i=vertices.length;vertices.push(p);ids.set(p,i);}
+     indices.push(i);
+   }
+   for(const f of faces)normals.push(...NG3.normal(...f));
+   return {xyz:new Float32Array(vertices.flat()),ii:new Uint32Array(indices),nn:new Float32Array(normals)};
+ }
+ function paint(M,w,h,ang=-.52,elev=.63,quality=1,dark=false){
+   const {xyz,ii,nn}=M,N=w*h,cs=Math.cos(ang),sn=Math.sin(ang),up=Math.sin(elev),away=Math.cos(elev);
+   const screen=new Float32Array(xyz.length),zbuf=new Float32Array(N).fill(-1e6),light=new Float32Array(N);
+   let xmin=1e6,xmax=-1e6,ymin=1e6,ymax=-1e6;
+   for(let p=0;p<xyz.length;p+=3){
+     const x=xyz[p], y=xyz[p+1], z=xyz[p+2], hor=sn*x-cs*y;
+     const a=cs*x+sn*y,b=up*hor-away*z;
+     screen[p]=a;screen[p+1]=b;screen[p+2]=away*hor+up*z;
+     xmin=Math.min(xmin,a);xmax=Math.max(xmax,a);ymin=Math.min(ymin,b);ymax=Math.max(ymax,b);
+   }
+   const k=Math.min(w*.85/(xmax-xmin),h*.80/(ymax-ymin));
+   const dx=(w-k*(xmax+xmin))/2,dy=(h-k*(ymax+ymin))/2;
+   for(let p=0;p<screen.length;p+=3){
+     screen[p]=screen[p]*k+dx;screen[p+1]=screen[p+1]*k+dy;screen[p+2]*=k;
+   }
+   for(let p=0;p<ii.length;p+=3){
+     const nx=cs*nn[p]+sn*nn[p+1],hor=sn*nn[p]-cs*nn[p+1],
+       ny=away*nn[p+2]-up*hor,nz=away*hor+up*nn[p+2];
+     if(nz<=.000005)continue;
+     const A=ii[p]*3,B=ii[p+1]*3,C=ii[p+2]*3, ax=screen[A],ay=screen[A+1],az=screen[A+2];
+     const bx=screen[B],by=screen[B+1],bz=screen[B+2],cx=screen[C],cy=screen[C+1],cz=screen[C+2];
+     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))), x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)));
+     const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))), y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)));
+     if(x1<x0||y1<y0)continue;
+     const div=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+     if(Math.abs(div)<1e-8)continue;
+     const ia=(by-cy)/div, ib=(cx-bx)/div, ja=(cy-ay)/div, jb=(ax-cx)/div;
+     const s1=Math.max(0,-.55*nx+.78*ny+.29*nz), s2=Math.max(0,.82*nx+.47*ny+.29*nz);
+     const fresnel=Math.pow(1-nz,3),box=Math.max(0,-.45*nx+.53*ny+.718*nz), edge=Math.max(0,.60*nx+.73*ny+.323*nz);
+     const L=25+37*s1+16*s2+25*Math.pow(box,14)+40*Math.pow(edge,15)+52*fresnel+10*ny;
+     for(let y=y0;y<=y1;y++){
+       let u=(x0-cx)*ia+(y-cy)*ib,v=(x0-cx)*ja+(y-cy)*jb;
+       for(let x=x0;x<=x1;x++,u+=ia,v+=ja){
+         if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+         const z=cz+u*(az-cz)+v*(bz-cz),id=y*w+x;
+         if(z>zbuf[id]){light[id]=L;zbuf[id]=z;}
+       }
+     }
+   }
+   const pixels=new Uint8ClampedArray(N*4);
+   const samples=quality>1?44:quality===1?17:0,AO=[];
+   for(let j=0;j<samples;j++){
+     const a=j*2.39996323,r=1.5+k*3.65*((j+.8)/samples)**1.85;
+     AO.push([Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r),r]);
+   }
+   const hash=n=>{let num=Math.imul(n^(n>>>16),0x45d9f3b); num=Math.imul(num^(num>>>16),0x45d9f3b);return ((num^(num>>>16))>>>0)/4294967296;};
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const id=y*w+x,n=id*4;
+     if(zbuf[id]<-1e5)continue;
+     const z=zbuf[id],t=light[id];
+     let ao=0;
+     if(samples){
+       for(let j=0;j<samples;j++){
+         const ray=AO[j],i=x+ray[0],l=y+ray[1];
+         if(i<0||i>=w||l<0||l>=h)continue;
+         const dz=zbuf[l*w+i]-z;
+         if(dz>ray[2]*.46)ao+=Math.min(1,dz/ray[2]-.46)/(1+dz/(10*k));
+       }
+       ao=Math.max(0,ao/samples-.08);
+     }
+     const v=(t-4*(x/w-.55)-8*(y/h-.5)+3.6*(hash(id)-.5))*Math.max(.26,1-1.42*ao)*(dark?1.5:1)+(dark?18:0);
+     pixels[n]=v*.94;pixels[n+1]=v;pixels[n+2]=v*1.05+1.9;pixels[n+3]=255;
+   }
+   return {pixels,k,dx,dy};
+ }
+ return {prepare,paint};
+}
+
+const $=id=>document.getElementById(id),m=ngModel(),studio=ngStudio(m),c=$('model'),ctx=c.getContext('2d');
+const views={front:[-.58,.66,'3D view'],top:[0,Math.PI/2,'Top view'],socket:[0,-Math.PI/2,'Socket view'],bed:[.53,1.05,'Print orientation'],samples:[0,1.2,'Fit tests 1–3']};
+let v='front',a=-.58,e=.66,cache,part,obj,config,num,frame,timer,drag;
+const fmt=(n,d=1)=>n.toFixed(d);
+function paint(fast=false){
+ cancelAnimationFrame(frame);clearTimeout(timer);
+ frame=requestAnimationFrame(()=>{
+ let w=Math.max(270,Math.min(fast?400:1000,Math.round(c.clientWidth*(fast ? .7 : 1.7)))),h=Math.round(w*(c.clientHeight||320)/(c.clientWidth||400));
+ if(h<12)h=Math.round(.8*w);
+ c.width=w;c.height=h;
+ const img=studio.paint(cache,w,h,a,e,fast?0:1);
+ ctx.putImageData(new ImageData(img.pixels,w,h),0,0);
+ });
+ if(fast)timer=setTimeout(()=>paint(),160);
+}
+function refresh(fast=false){
+ num=+$('variant').value;config={reach:+$('reach').value,teeth:+$('count').value,delta:+$('delta').value,mark:$('mark').checked};
+ $('rv').textContent=fmt(config.reach)+' mm';$('dv').textContent=fmt(config.delta,2)+' mm';
+ part=m.mesh(num,false,config);obj=v==='samples'?m.plate(config):v==='bed'?part:m.installed(part);
+ cache=studio.prepare(obj);
+ const d=m.minor(num,config);
+ $('status').innerHTML='Crest diameter <b>'+fmt(d,2)+' mm</b><br>Root diameter <b>'+fmt(d+.5,2)+' mm</b><br>Reference clearance · left / right<br><b>'+fmt(22.4-config.reach)+' mm / '+fmt(22.7-config.reach)+' mm</b>';
+ $('part').textContent='Download knob '+num+' · STL';
+ $('viewname').textContent=views[v][2];$('desc').textContent=v==='samples'?'Initial view from left to right — 1, 2, 3.':'Drag to rotate.';
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ paint(fast)
+}
+function selectView(next){v=next;[a,e]=views[v];refresh()}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>selectView(b.dataset.v));
+document.querySelectorAll('input,select').forEach(el=>el.oninput=()=>refresh(el.type==='range'));
+$('reset').onclick=()=>{$('variant').value='2';$('reach').value='20.5';$('delta').value='0';$('count').value='18';$('mark').checked=true;$('advanced').open=false;selectView('front')};
+c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY,a,e];c.setPointerCapture(ev.pointerId)};
+c.onpointermove=ev=>{if(!drag)return;a=drag[2]-(ev.clientX-drag[0])*.012;e=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(ev.clientY-drag[1])*.012));paint(true)};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{drag=null;paint()};
+function download(tests){
+ const fn='NG3_V2_'+(tests?'samples':'knob'+num+'_R'+config.reach.toFixed(1)+(config.mark?'_line':'_plain'))+'_N'+config.teeth+'_offset'+config.delta.toFixed(2);
+ let bytes=m.binary(tests?m.plate(config):part,fn);
+ const link=document.createElement('a');link.download=fn+'.stl';link.href=URL.createObjectURL(new Blob([bytes],{type:'model/stl'}));document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+$('test').onclick=()=>download(true);$('part').onclick=()=>download(false);
+window.addEventListener('resize',()=>paint(true));selectView('front');
+</script></html>

@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NG3 • Knob V2</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#142d37;background:#edf2f2;margin:0}main{max-width:1070px;margin:4vh auto;padding:16px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,b.label{font-size:.77rem;letter-spacing:1.45px;text-transform:uppercase;font-weight:700;color:#116961}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;line-height:1.15;margin:6px 0 24px}h2{font-size:21px;letter-spacing:-.02em;margin:0 0 8px}article{display:grid;grid-template-columns:1.35fr 1fr;border:1px solid #d5e0e1;border-radius:20px;overflow:hidden;background:white}section,aside{padding:24px;min-width:0}section{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#fafcfb,#dde8eb)}
+canvas{width:100%;aspect-ratio:1.25;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}nav{justify-content:center;gap:5px}
+button,input,select{font:inherit;accent-color:#036c65}button,select{background:white;border:1px solid #cbd6da;border-radius:9px;color:#213d47;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer}
+nav button{padding:7px 10px}button:hover,select:hover{border-color:#05695e}button[aria-pressed=true]{color:white;background:#193841;border-color:#193841}label{display:block;font-size:14px;font-weight:600;margin:15px 0 5px}input[type=range],select,.wide{width:100%}output{float:right;color:#026c63;font-variant-numeric:tabular-nums}p{margin:8px 0 12px;color:#415860;font-size:14px}#status{background:#e8f4ef;border-radius:10px;padding:12px;margin:16px 0;color:#12534a;font-size:14px}button.primary{background:#056960;color:white;border:0}button.wide{margin-top:7px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 4px}summary{cursor:pointer;font-size:14px;margin-top:12px}#desc{margin:12px 0;text-align:center}#reset{border:none;text-decoration:underline;color:#006c60;font-weight:500;padding:0}
+@media(max-width:770px){article,.notes{grid-template-columns:1fr}section,aside{padding:16px}main{margin:0 auto}.notes{gap:4px}canvas{max-height:350px}}
+a{color:#00685e;font-weight:600}</style>
+<main><header><small>NG3 / 5-string</small><small>V2 · Fit 2</small></header>
+<h1>Pickup selector knob</h1>
+<nav style="justify-content:flex-start;margin-bottom:20px"><a href="docs/drawing.html">Technical drawing</a> · <a href="docs/print-guide.pdf">Print guide</a> · <a href="models/NG3-V2-Knob.3mf" download>Original 3MF</a> · <a href="docs/prompt.html">Adapt to your printer</a></nav>
+<article><section><div class="row"><b class="label" id="viewname">3D view</b><span>Ø 18 × 16.7 mm</span></div>
+<canvas id="model" width="650" height="520" aria-label="Interactive selector knob and test pieces"></canvas>
+<div><nav><button data-v="front">3D</button><button data-v="top">Top</button><button data-v="socket">Socket</button><button data-v="bed">Print orientation</button><button data-v="samples">Fit tests</button></nav>
+<p id="desc">Drag to rotate.</p></div></section>
+<aside><div class="row"><h2>Push-on fit</h2><button id="reset">Reset</button></div>
+<p>Fit 2 held firmly on the reference bass. Test the fit if you change the shaft, printer or material.</p>
+<label for="variant">Socket size</label>
+<select id="variant"><option value="1">1 · Loose</option><option value="2" selected>2 · Medium (tested)</option><option value="3">3 · Tight</option></select>
+<label for="reach">Center to tip <output id="rv"></output></label>
+<input id="reach" type="range" min="18" max="21" value="20.5" step="0.1">
+<label><input id="mark" type="checkbox" checked> Recessed indicator line</label>
+<details id="advanced"><summary>Fine-tune the socket</summary>
+<label for="count">Spline count</label><select id="count"><option value="18">18 · Reference design</option><option value="24">24 · Only if confirmed</option></select>
+<label for="delta">Diameter adjustment <output id="dv"></output></label>
+<input id="delta" type="range" min="-0.1" max="0.15" step="0.05" value="0">
+<p>Positive values widen all three sockets. Print new samples after adjusting the diameter or spline count.</p></details>
+<div id="status" aria-live="polite"></div>
+<button class="wide primary" id="part">Download knob STL</button>
+<button class="wide" id="test">Download three fit tests · STL</button>
+</aside></article>
+<div class="notes"><div><b class="label">Printing on the A1</b><p>Start with dry PETG HF, a 0.4 mm nozzle, 0.12 mm layers and four walls. Slice at 100% with the socket facing up. The original 3MF always contains the tested model. Use STL for custom settings.</p></div>
+<div><b class="label">Before installation</b><p>Inspect the splines in the layer preview. Start with the one-notch sample. Stop if it binds. Choose the first secure fit that slides on and off with light pressure. Check clearance through the entire rotation.</p></div></div></main>
+<script>
+/*GEOM*/
+const $=id=>document.getElementById(id),m=ngModel(),studio=ngStudio(m),c=$('model'),ctx=c.getContext('2d');
+const views={front:[-.58,.66,'3D view'],top:[0,Math.PI/2,'Top view'],socket:[0,-Math.PI/2,'Socket view'],bed:[.53,1.05,'Print orientation'],samples:[0,1.2,'Fit tests 1–3']};
+let v='front',a=-.58,e=.66,cache,part,obj,config,num,frame,timer,drag;
+const fmt=(n,d=1)=>n.toFixed(d);
+function paint(fast=false){
+ cancelAnimationFrame(frame);clearTimeout(timer);
+ frame=requestAnimationFrame(()=>{
+ let w=Math.max(270,Math.min(fast?400:1000,Math.round(c.clientWidth*(fast ? .7 : 1.7)))),h=Math.round(w*(c.clientHeight||320)/(c.clientWidth||400));
+ if(h<12)h=Math.round(.8*w);
+ c.width=w;c.height=h;
+ const img=studio.paint(cache,w,h,a,e,fast?0:1);
+ ctx.putImageData(new ImageData(img.pixels,w,h),0,0);
+ });
+ if(fast)timer=setTimeout(()=>paint(),160);
+}
+function refresh(fast=false){
+ num=+$('variant').value;config={reach:+$('reach').value,teeth:+$('count').value,delta:+$('delta').value,mark:$('mark').checked};
+ $('rv').textContent=fmt(config.reach)+' mm';$('dv').textContent=fmt(config.delta,2)+' mm';
+ part=m.mesh(num,false,config);obj=v==='samples'?m.plate(config):v==='bed'?part:m.installed(part);
+ cache=studio.prepare(obj);
+ const d=m.minor(num,config);
+ $('status').innerHTML='Crest diameter <b>'+fmt(d,2)+' mm</b><br>Root diameter <b>'+fmt(d+.5,2)+' mm</b><br>Reference clearance · left / right<br><b>'+fmt(22.4-config.reach)+' mm / '+fmt(22.7-config.reach)+' mm</b>';
+ $('part').textContent='Download knob '+num+' · STL';
+ $('viewname').textContent=views[v][2];$('desc').textContent=v==='samples'?'Initial view from left to right — 1, 2, 3.':'Drag to rotate.';
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ paint(fast)
+}
+function selectView(next){v=next;[a,e]=views[v];refresh()}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>selectView(b.dataset.v));
+document.querySelectorAll('input,select').forEach(el=>el.oninput=()=>refresh(el.type==='range'));
+$('reset').onclick=()=>{$('variant').value='2';$('reach').value='20.5';$('delta').value='0';$('count').value='18';$('mark').checked=true;$('advanced').open=false;selectView('front')};
+c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY,a,e];c.setPointerCapture(ev.pointerId)};
+c.onpointermove=ev=>{if(!drag)return;a=drag[2]-(ev.clientX-drag[0])*.012;e=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(ev.clientY-drag[1])*.012));paint(true)};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{drag=null;paint()};
+function download(tests){
+ const fn='NG3_V2_'+(tests?'samples':'knob'+num+'_R'+config.reach.toFixed(1)+(config.mark?'_line':'_plain'))+'_N'+config.teeth+'_offset'+config.delta.toFixed(2);
+ let bytes=m.binary(tests?m.plate(config):part,fn);
+ const link=document.createElement('a');link.download=fn+'.stl';link.href=URL.createObjectURL(new Blob([bytes],{type:'model/stl'}));document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+$('test').onclick=()=>download(true);$('part').onclick=()=>download(false);
+window.addEventListener('resize',()=>paint(true));selectView('front');
+</script></html>
