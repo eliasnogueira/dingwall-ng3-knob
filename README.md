@@ -4,9 +4,21 @@ A short lever makes it easier to feel which pickup position is selected. The kno
 
 ![Selector knob and spline socket in print orientation](docs/views-v1.png)
 
-[STL](models/NG3-v1-Knob.stl) · [3MF](models/NG3-v1-Knob.3mf) · [Technical drawing](docs/drawing.md) · [Print guide and A4 template](docs/print-guide.pdf) · [Adaptation prompt](docs/PROMPT.md)
+**[View the knob in 3D](https://eliasnogueira.github.io/dingwall-ng3-knob/)** · [Download STL](https://eliasnogueira.github.io/dingwall-ng3-knob/models/NG3-v1-Knob.stl) · [Download 3MF](https://eliasnogueira.github.io/dingwall-ng3-knob/models/NG3-v1-Knob.3mf) · [AI prompt for your printer](docs/PROMPT.md)
 
-**v1** · I printed and tested this knob on a Bambu Lab A1 and verified the fit on my Dingwall® NG3.
+## Print your own
+
+1. [View the knob in 3D](https://eliasnogueira.github.io/dingwall-ng3-knob/). Drag to rotate it and select **Socket** to inspect the splines. You can adjust the model in your browser without downloading the repository.
+2. Check your shaft and the space around the selector against the [technical drawing](https://eliasnogueira.github.io/dingwall-ng3-knob/docs/drawing.html). Print page 2 of the [A4 guide](docs/print-guide.pdf) at 100% and check the 50 mm scale bar.
+3. For the tested fit, download either the [STL](https://eliasnogueira.github.io/dingwall-ng3-knob/models/NG3-v1-Knob.stl) or [3MF](https://eliasnogueira.github.io/dingwall-ng3-knob/models/NG3-v1-Knob.3mf). For a custom fit, use **Download knob STL** in the viewer. Slice at 100% with the socket facing up.
+4. If your printer, material or shaft differs, download the three fit tests from the viewer. Start with the one-notch sample. Try a tighter size only if the previous one is loose. Stop if it binds.
+5. Print the matching knob using the same profile. Align the lever before pressing it on. Check clearance throughout the switch travel.
+
+> **Test note:** I printed and tested this knob on a Bambu Lab A1.
+
+## Adapt the knob to your printer
+
+[Open the AI prompt](https://eliasnogueira.github.io/dingwall-ng3-knob/docs/prompt.html) or [copy it from GitHub](docs/PROMPT.md). Fill in your printer, material and shaft measurements. Attach the [tested STL](models/NG3-v1-Knob.stl) and [geometry source](src/geometry.js) so the model can be adapted to your setup.
 
 ## How we found the right fit
 
@@ -16,17 +28,16 @@ The closest control was 22.4 mm from the shaft center. We shortened the lever fr
 
 ![Top view and spline dimensions in millimeters](docs/knob-v1.svg)
 
-## Print your own
+## Project files
 
-1. Download and extract the repository. Open [index.html](index.html) locally to rotate the model and adjust the fit. It starts with the tested configuration.
-2. Check the shaft, mounting hardware and clearance. Print page 2 of the guide at 100% and measure the 50 mm scale bar.
-3. Import either model at 100% with the socket facing up. The 3MF contains geometry only. Select the printer, build plate and material in your slicer.
-4. Suggested Bambu Lab A1 starting point: dry PETG HF, 0.4 mm nozzle, 0.12 mm layers, four walls, 25% gyroid infill and no supports. Inspect the splines in the layer preview.
-5. For a different printer, material or instrument, export the fit tests. Start with one notch. Try the next size only if the previous one is loose. Stop if it binds. Avoid squeezing the split shaft.
-6. Print the matching knob using the same profile. Align the lever before pressing it on. Check clearance throughout the switch travel.
-
-## Development
-
-[Build, verify and deploy the project](DEVELOPMENT.md).
+| Resource | Links |
+| --- | --- |
+| v1 print files | [STL](models/NG3-v1-Knob.stl) · [3MF](models/NG3-v1-Knob.3mf) |
+| Drawing and template | [Markdown](docs/drawing.md) · [HTML](docs/drawing.html) · [PDF](docs/print-guide.pdf) |
+| Illustrations | [3D views](docs/views-v1.png) · [Dimensioned SVG](docs/knob-v1.svg) |
+| AI prompt | [Markdown](docs/PROMPT.md) · [HTML](docs/prompt.html) |
+| Configurator | [Live viewer](https://eliasnogueira.github.io/dingwall-ng3-knob/) · [HTML source](index.html) · [Interface](src/layout.html) · [Geometry](src/geometry.js) |
+| Project maintenance | [Build instructions](DEVELOPMENT.md) · [Model builder](build.cjs) · [Documentation builder](docs/build.py) |
+| Publishing | [Pages workflow](.github/workflows/pages.yml) · [Jekyll bypass](.nojekyll) |
 
 Independent project. Design inspiration: [The Selector, Stealth by Endless Devices](https://endlessdevices.com/products/the-selector-bass-knob-stealth-design-matte-black). No affiliation with Dingwall® or Endless Devices.
