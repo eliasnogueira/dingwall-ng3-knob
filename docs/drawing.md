@@ -2,7 +2,7 @@
 
 **Fit 2 held firmly on the reference five-string Dingwall® NG3.**
 
-![Top view and enlarged socket section](knob.svg)
+![Top view and enlarged socket section](knob-v1.svg)
 
 The two views use different scales. Dimensions are nominal. For a full-size paper template, print page 2 of the [A4 guide](print-guide.pdf) at 100%.
 

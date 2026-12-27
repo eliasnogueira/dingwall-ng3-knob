@@ -2,7 +2,7 @@
 
 A short lever makes it easier to feel which pickup position is selected. The knob presses onto the existing split shaft. The switch inside the bass still controls the pickup positions.
 
-![Selector knob and spline socket in print orientation](docs/views.png)
+![Selector knob and spline socket in print orientation](docs/views-v1.png)
 
 [STL](models/NG3-v1-Knob.stl) · [3MF](models/NG3-v1-Knob.3mf) · [Technical drawing](docs/drawing.md) · [Print guide and A4 template](docs/print-guide.pdf) · [Adaptation prompt](docs/PROMPT.md)
 
@@ -14,7 +14,7 @@ Our first design assumed a smooth shaft and a set screw. Removing the stock knob
 
 The closest control was 22.4 mm from the shaft center. We shortened the lever from 23 to 20.5 mm and printed three socket sizes. **Fit 2 held firmly without play on the reference bass.** Both model files contain this version.
 
-![Top view and spline dimensions in millimeters](docs/knob.svg)
+![Top view and spline dimensions in millimeters](docs/knob-v1.svg)
 
 ## Print your own
 
